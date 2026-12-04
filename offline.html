@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Page affichée quand il n'y a PAS internet.
+     Elle est sauvegardée dans le cache par sw.js,
+     donc elle peut s'afficher même hors-ligne. -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER - Hors ligne</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b3d91" />
+</head>
+<body>
+  <main class="card">
+    <span class="offline-icon">📡</span>
+    <h1>Pas de connexion</h1>
+    <p>AETHER fonctionne hors-ligne pour son interface,
+       mais les données météo ont besoin d'internet.</p>
+    <p class="hint">Reconnectez-vous puis réessayez.</p>
+    <button onclick="location.reload()">Réessayer</button>
+    <a href="./index.html">← Retour à l'accueil</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "AETHER",
+  "short_name": "AETHER",
+  "description": "Application météo simple - projet Web Technologies",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#87ceeb",
+  "theme_color": "#0b3d91",
+  "icons": [
+    {
+      "src": "img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- Fichier : index.html — page principale de AETHER -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b3d91" />
+</head>
+<body>
+  <main class="card">
+
+    <!-- En-tête : titre + bouton °C/°F -->
+    <header>
+      <h1>AETHER</h1>
+      <button id="unit" title="Basculer °C / °F">°C</button>
+    </header>
+
+    <!-- Recherche de ville avec suggestions automatiques -->
+    <form id="search" autocomplete="off">
+      <input id="q" type="text" placeholder="Rechercher une ville…" aria-label="Nom de la ville" />
+      <button type="submit">Rechercher</button>
+      <!-- Liste déroulante des suggestions (remplie par app.js) -->
+      <ul id="suggestions" class="hidden"></ul>
+    </form>
+
+    <!-- Nom de la ville affichée -->
+    <p id="city">Chargement…</p>
+
+    <!-- Météo actuelle : icône + température + description -->
+    <section class="current">
+      <span id="icon">⛅</span>
+      <div class="meta">
+        <span id="temp">--°</span>
+        <p id="desc"></p>
+        <div class="details">
+          <p>💨 Vent : <span id="wind">-- km/h</span></p>
+          <p>💧 Humidité : <span id="humidity">--%</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prévisions sur 7 jours (remplies par app.js) -->
+    <h2 class="forecast-title">7 prochains jours</h2>
+    <ul id="forecast"></ul>
+
+    <button id="refresh">Actualiser</button>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

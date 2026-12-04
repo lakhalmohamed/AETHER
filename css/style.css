@@ -1,0 +1,381 @@
+/* ============================================================
+   Fichier : css/style.css — design de AETHER
+   Style : "Aurora Glass" — thème sombre, verre dépoli,
+   dégradés animés, micro-interactions fluides.
+   ============================================================ */
+
+/* 1. RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 2. BODY : fond "aurore" — dégradés radiaux animés */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  /* 3 couches de couleurs qui se mélangent */
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(46, 127, 217, 0.55), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(120, 60, 200, 0.45), transparent),
+    linear-gradient(160deg, #070b1a 0%, #0d1b3e 50%, #12295c 100%);
+  background-size: 200% 200%;
+  animation: aurora 20s ease-in-out infinite alternate;
+  transition: background 1.2s ease;
+  overflow-x: hidden;
+  color: #e8eefc;
+}
+
+@keyframes aurora {
+  0%   { background-position: 0% 0%, 0% 0%, 0% 0%; }
+  50%  { background-position: 60% 40%, 40% 60%, 0% 0%; }
+  100% { background-position: 100% 100%, 80% 20%, 0% 0%; }
+}
+
+/* Fonds alternatifs selon la météo (data-weather ajouté par app.js) */
+body[data-weather="clear"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255, 200, 60, 0.25), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(46, 127, 217, 0.5), transparent),
+    linear-gradient(160deg, #0a1628 0%, #0d2547 50%, #164a80 100%);
+}
+body[data-weather="cloud"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(140, 160, 190, 0.3), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(80, 100, 140, 0.4), transparent),
+    linear-gradient(160deg, #0c1220 0%, #1a2338 50%, #2a3a55 100%);
+}
+body[data-weather="rain"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(50, 80, 140, 0.4), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(30, 50, 90, 0.5), transparent),
+    linear-gradient(160deg, #060a14 0%, #0e1a30 50%, #16294d 100%);
+}
+body[data-weather="snow"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(180, 200, 230, 0.28), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(120, 150, 200, 0.35), transparent),
+    linear-gradient(160deg, #0b1220 0%, #1c2a44 50%, #31456b 100%);
+}
+body[data-weather="storm"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(160, 60, 255, 0.28), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(200, 40, 80, 0.22), transparent),
+    linear-gradient(160deg, #08060f 0%, #1a1030 50%, #2d1b4d 100%);
+}
+body[data-weather="fog"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(150, 165, 185, 0.25), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(110, 125, 150, 0.3), transparent),
+    linear-gradient(160deg, #0d1117 0%, #1c2530 50%, #2d3a48 100%);
+}
+
+/* 3. LA CARTE : verre sombre avec bordure lumineuse */
+.card {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 30px;
+  padding: 1.9rem 2rem;
+  width: 100%;
+  max-width: 440px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Reflet lumineux en haut de la carte */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 4. EN-TÊTE : titre dégradé + bouton pilule */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+}
+h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #7db4ff, #c084fc, #7db4ff);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleGlow 6s ease-in-out infinite;
+}
+@keyframes titleGlow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+#unit {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e8eefc;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+#unit:hover {
+  background: rgba(125, 180, 255, 0.25);
+  border-color: rgba(125, 180, 255, 0.5);
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(125, 180, 255, 0.3);
+}
+
+/* 5. RECHERCHE : champ glass + bouton dégradé */
+#search {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+#q {
+  flex: 1;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eefc;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: all 0.25s ease;
+}
+#q::placeholder { color: rgba(232, 238, 252, 0.45); }
+#q:focus {
+  outline: none;
+  border-color: rgba(125, 180, 255, 0.7);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(125, 180, 255, 0.15), 0 0 24px rgba(125, 180, 255, 0.12);
+}
+#search > button {
+  padding: 0.75rem 1.4rem;
+  border: none;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+#search > button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.45);
+  filter: brightness(1.1);
+}
+#search > button:active { transform: translateY(0); }
+
+/* Suggestions : dropdown glass sombre */
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: rgba(13, 20, 40, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  list-style: none;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+#suggestions li {
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  color: #d5def0;
+  cursor: pointer;
+  transition: background 0.15s ease, padding-left 0.15s ease;
+}
+#suggestions li:hover {
+  background: rgba(125, 180, 255, 0.15);
+  padding-left: 1.2rem;
+}
+.hidden { display: none; }
+
+/* 6. VILLE */
+#city {
+  color: rgba(213, 222, 240, 0.75);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+/* 7. MÉTÉO ACTUELLE : grand écrin glass */
+.current {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  padding: 1.4rem;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#icon {
+  font-size: 4.8rem;
+  line-height: 1;
+  animation: bob 4s ease-in-out infinite, glow 4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 20px rgba(125, 180, 255, 0.4));
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-10px) rotate(5deg); }
+}
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 8px 20px rgba(125, 180, 255, 0.35)); }
+  50%      { filter: drop-shadow(0 8px 30px rgba(192, 132, 252, 0.55)); }
+}
+.meta { flex: 1; text-align: left; min-width: 0; }
+#temp {
+  font-size: 3.2rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -2px;
+  text-shadow: 0 4px 30px rgba(125, 180, 255, 0.35);
+}
+#desc {
+  color: rgba(213, 222, 240, 0.85);
+  text-transform: capitalize;
+  font-weight: 600;
+  margin: 0.2rem 0 0.55rem;
+  font-size: 1.02rem;
+}
+
+/* Détails : pilules glass */
+.details {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.details p {
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cdd8ee;
+  backdrop-filter: blur(8px);
+}
+
+/* 8. PRÉVISIONS */
+.forecast-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(213, 222, 240, 0.55);
+  margin-bottom: 0.55rem;
+  text-align: left;
+}
+#forecast {
+  list-style: none;
+  margin-bottom: 1.5rem;
+  max-height: 260px;
+  overflow-y: auto;
+}
+#forecast::-webkit-scrollbar { width: 6px; }
+#forecast::-webkit-scrollbar-track { background: transparent; }
+#forecast::-webkit-scrollbar-thumb {
+  background: rgba(125, 180, 255, 0.3);
+  border-radius: 3px;
+}
+#forecast li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  color: #d5def0;
+  transition: all 0.2s ease;
+}
+#forecast li:hover {
+  background: rgba(125, 180, 255, 0.12);
+  transform: translateX(5px);
+}
+#forecast .day { width: 90px; font-weight: 600; color: #eef2fb; }
+#forecast .temps { color: rgba(213, 222, 240, 0.65); font-size: 0.88rem; }
+#forecast .max { color: #7db4ff; font-weight: 700; }
+
+/* 9. BOUTON ACTUALISER */
+#refresh {
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+#refresh:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(139, 92, 246, 0.5);
+  filter: brightness(1.12);
+}
+#refresh:active { transform: translateY(0) scale(0.99); }
+
+/* 10. PAGE HORS-LIGNE */
+.offline-icon {
+  font-size: 3.8rem;
+  display: block;
+  margin-bottom: 0.9rem;
+  animation: bob 4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 20px rgba(255, 180, 60, 0.4));
+}
+.card p { color: rgba(213, 222, 240, 0.8); margin-bottom: 0.75rem; line-height: 1.6; }
+.hint { font-size: 0.85rem; color: rgba(213, 222, 240, 0.5); }
+.card a {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #7db4ff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.card a:hover { color: #c084fc; }
+
+/* 11. PETITS ÉCRANS (téléphone) */
+@media (max-width: 480px) {
+  .card { padding: 1.5rem 1.4rem; border-radius: 24px; }
+  #temp { font-size: 2.6rem; }
+  #icon { font-size: 3.8rem; }
+  .current { flex-direction: column; text-align: center; gap: 0.9rem; }
+  .meta { text-align: center; }
+  .details { justify-content: center; }
+}
