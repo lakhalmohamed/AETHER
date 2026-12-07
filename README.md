@@ -55,13 +55,19 @@ de données.
 | 1 | Recherche de ville | Géocodage via `geocoding-api.open-meteo.com` | `js/app.js` |
 | 2 | Suggestions automatiques | Debounce 300ms + dropdown cliquable | `js/app.js` |
 | 3 | Météo actuelle | Température, icône, vent, humidité | `js/app.js` |
-| 4 | Prévisions 7 jours | Max/min quotidiens + icônes | `js/app.js` |
-| 5 | Bascule °C / °F | Conversion + mémorisation `localStorage` | `js/app.js` |
-| 6 | Mémorisation ville | Dernière ville rechargée au démarrage | `js/app.js` |
-| 7 | Géolocalisation | `navigator.geolocation` en fallback | `js/app.js` |
-| 8 | Mode hors-ligne | Cache-first + page `offline.html` | `sw.js` |
-| 9 | Installation PWA | Manifest + icône + `standalone` | `manifest.json` |
-| 10 | Design responsive | Glassmorphism, animations CSS, mobile | `css/style.css` |
+| 4 | Prévisions horaires | Température, état du ciel et probabilité de pluie pour les 6 prochaines heures | `js/app.js` |
+| 5 | Prévisions 7 jours | Max/min quotidiens + icônes | `js/app.js` |
+| 6 | Bascule °C / °F | Conversion + mémorisation `localStorage` | `js/app.js` |
+| 7 | Mémorisation ville | Dernière ville rechargée au démarrage | `js/app.js` |
+| 8 | Géolocalisation | `navigator.geolocation` en fallback | `js/app.js` |
+| 9 | Mode hors-ligne | Cache-first + page `offline.html` | `sw.js` |
+| 10 | Installation PWA | Manifest + icône + `standalone` | `manifest.json` |
+| 11 | Design responsive | Tableau de bord sombre, prévisions horaires et mise en page PC/mobile | `css/style.css` |
+| 12 | Effets météo animés | Particules canvas : pluie, neige, étoiles, brume, éclairs d'orage | `js/app.js` |
+| 13 | Courbe 24 h | Température + probabilités de pluie sur canvas 2D | `js/app.js` |
+| 14 | Données enrichies | Ressenti, UV, pression, rafales, lever/coucher, durée du jour | `js/app.js` |
+| 15 | Qualité de l'air | 2ᵉ API Open-Meteo (US AQI + PM2.5), code couleur | `js/app.js` |
+| 16 | Panneau pédagogique | Explication du temps + lexique météo interactif | `index.html`, `js/app.js` |
 
 ---
 
@@ -70,7 +76,7 @@ de données.
 | Technologie | Version/Type | Rôle |
 |---|---|---|
 | HTML5 | Standard | Structure sémantique de la page |
-| CSS3 | Standard | Design : flexbox, animations, glassmorphism |
+| CSS3 | Standard | Tableau de bord responsive, grille, dégradés et micro-interactions |
 | JavaScript | ES6+ vanilla | Logique métier, DOM, fetch, events |
 | Open-Meteo | API REST gratuite | Données météo (sans clé API) |
 | Web App Manifest | JSON | Configuration d'installation PWA |
@@ -178,8 +184,8 @@ AETHER/
   <!-- Méta-informations : charset, viewport, titre, liens CSS/manifest -->
 </head>
 <body>
-  <main class="card">
-    <!-- Contenu visible : titre, recherche, météo, prévisions -->
+  <main class="card dashboard">
+    <!-- Barre d'outils, météo actuelle, prévisions horaires et semaine -->
   </main>
   <script src="js/app.js"></script>
 </body>
@@ -199,6 +205,7 @@ AETHER/
 | `<p>` | `desc` | Description temps | `js/app.js` |
 | `<span>` | `wind` | Vitesse vent | `js/app.js` |
 | `<span>` | `humidity` | Humidité | `js/app.js` |
+| `<ul>` | `hourly` | Prévisions des six prochaines heures | `js/app.js` → `renderHourly()` |
 | `<ul>` | `forecast` | Prévisions 7 jours | `js/app.js` → `renderForecast()` |
 | `<button>` | `unit` | Bascule °C/°F | `js/app.js` écoute `click` |
 | `<button>` | `refresh` | Actualiser | `js/app.js` écoute `click` |
@@ -218,8 +225,10 @@ AETHER/
 
 ### Philosophie de design
 
-**Glassmorphism** : carte translucide (`rgba(255,255,255,0.82)`) avec
-`backdrop-filter: blur(18px)` sur un fond dégradé animé.
+Le tableau de bord utilise une palette sombre, des panneaux contrastés,
+une illustration météo lumineuse et une grille qui passe de deux colonnes
+sur grand écran à une colonne sur écran étroit. Les prévisions horaires et
+hebdomadaires se réorganisent également pour rester lisibles sur mobile.
 
 ### Techniques CSS utilisées
 
@@ -229,34 +238,36 @@ AETHER/
 | Animations | `@keyframes` + `animation` | Nuages flottants, carte entrée, icône |
 | Transitions | `transition: transform 0.15s` | Effets au survol fluides |
 | Dégradés | `linear-gradient` | Fond animé, titre, boutons |
-| Media queries | `@media (max-width: 480px)` | Responsive mobile |
-| Pseudo-éléments | `body::before`, `body::after` | Nuages décoratifs |
-| `clamp()` implicite | `max-width` + `width: 100%` | Carte adaptative |
+| Media queries | `@media (max-width: 900px/600px/380px)` | Grille tablette et mises en page mobile |
+| Pseudo-éléments | `::before`, `::after` | Reflets et décors météo |
+| `clamp()` | `clamp()` | Typographie, espacements et illustration adaptatifs |
 
 ### Palette de couleurs
 
 ```
-Bleu foncé    : #0b3d91  (titres, boutons, accents)
-Bleu moyen    : #2e7fd9  (dégradés, hover)
-Bleu ciel     : #87ceeb  (fond)
-Blanc cassé   : rgba(255,255,255,0.82)  (carte)
-Texte         : #44536e / #55648a  (gris-bleu)
+Fond          : #090a11  (arrière-plan)
+Panneaux      : #14151e  (cartes et prévisions)
+Ambre         : #f4bd83  (accents et météo principale)
+Texte         : #f4f3f8  (contenu principal)
 ```
 
 ---
 
 ## 8. Le JavaScript — js/app.js
 
-### Structure du fichier (7 sections)
+### Structure du fichier (9 sections)
 
 ```js
-// 1. OUTILS      : $, WMO, DAYS, unit, toTemp, fmtTemp
+// 1. OUTILS      : $, WMO, DAYS, unit, toTemp, fmtTemp, fmtSpeed, hhmm
 // 2. GÉOCODAGE   : geocode(name) → coordonnées
-// 3. MÉTÉO       : loadWeather(place), renderForecast(daily)
-// 4. RECHERCHE   : submit, suggestions, debounce, clic suggestion
-// 5. BOUTONS     : refresh, °C/°F
-// 6. GÉOLOCALISATION : detectLocation()
-// 7. DÉMARRAGE + SERVICE WORKER
+// 3. MÉTÉO       : loadWeather(place), renderHourly, drawCurve,
+//                  renderForecast, renderEnv, renderInsight, loadAir
+// 4. FX CANVAS   : particules animées (pluie, neige, brume, orage)
+// 5. RECHERCHE   : submit, suggestions, debounce, clic suggestion
+// 6. BOUTONS     : refresh, °C/°F
+// 7. GÉOLOCALISATION : detectLocation()
+// 8. DÉMARRAGE + redimensionnement
+// 9. SERVICE WORKER
 ```
 
 ### Fonction `geocode(name, count)`
@@ -293,6 +304,7 @@ async function loadWeather(place) {
   // 3. Construit l'URL de l'API météo
   const url = '...forecast?latitude=...&longitude=...' +
     '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+    '&hourly=temperature_2m,weather_code,precipitation_probability' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
     '&timezone=auto&forecast_days=7';
 
@@ -311,7 +323,8 @@ async function loadWeather(place) {
   $('humidity').textContent = c.relative_humidity_2m + '%';
   $('city').textContent = place.name + ', ' + place.country;
 
-  // 7. Prévisions
+  // 7. Prévisions horaires et journalières
+  renderHourly(data.hourly, data.current.time);
   renderForecast(data.daily);
 }
 ```
@@ -390,10 +403,26 @@ Réponse :
 ```
 GET https://api.open-meteo.com/v1/forecast
     ?latitude=48.85&longitude=2.35
-    &current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m
-    &daily=weather_code,temperature_2m_max,temperature_2m_min
+    &current=temperature_2m,relative_humidity_2m,apparent_temperature,
+            is_day,precipitation,weather_code,pressure_msl,
+            wind_speed_10m,wind_direction_10m,wind_gusts_10m
+    &hourly=temperature_2m,weather_code,precipitation_probability
+    &daily=weather_code,temperature_2m_max,temperature_2m_min,
+           sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max
     &timezone=auto&forecast_days=7
 ```
+
+### Endpoint 3 : Qualité de l'air (2ᵉ API, non bloquante)
+
+```
+GET https://air-quality-api.open-meteo.com/v1/air-quality
+    ?latitude=48.85&longitude=2.35
+    &current=us_aqi,pm2_5&timezone=auto
+```
+
+→ US AQI (0-300+) coloré : vert ≤ 50, orange ≤ 100, rouge au-delà ;
+PM2.5 en µg/m³. Si l'appel échoue, le reste de l'app fonctionne
+normalement (`.catch()` silencieux).
 
 Réponse (extrait) :
 ```json
@@ -404,6 +433,12 @@ Réponse (extrait) :
     "weather_code": 61,
     "wind_speed_10m": 14.2,
     "time": "2026-12-03T14:00"
+  },
+  "hourly": {
+    "time": ["2026-12-03T14:00", "2026-12-03T15:00", "..."],
+    "temperature_2m": [12.3, 12.0, "..."],
+    "weather_code": [61, 61, "..."],
+    "precipitation_probability": [65, 72, "..."]
   },
   "daily": {
     "time": ["2026-12-03", "2026-12-04", ...],
@@ -420,6 +455,7 @@ Réponse (extrait) :
 |---|---|
 | `latitude`, `longitude` | Coordonnées GPS (obligatoires) |
 | `current` | Variables météo actuelles |
+| `hourly` | Température, code météo et probabilité de pluie heure par heure |
 | `daily` | Variables prévisions journalières |
 | `timezone=auto` | Fuseau horaire automatique |
 | `forecast_days=7` | Nombre de jours de prévision |
@@ -648,11 +684,19 @@ npx http-server -p 3000
 
 ### Checklist de test manuel
 
-- [ ] La page s'affiche avec le design (fond dégradé, carte blanche)
+- [ ] Le tableau de bord s'affiche correctement sur un écran PC
+- [ ] La mise en page s'adapte aux vues tablette et mobile
 - [ ] Le champ de recherche accepte la saisie
 - [ ] Les suggestions apparaissent après 3 caractères
 - [ ] Cliquer sur une suggestion charge la météo
 - [ ] La température, icône, vent, humidité s'affichent
+- [ ] Les prévisions des six prochaines heures s'affichent
+- [ ] La courbe de température 24 h se dessine (canvas)
+- [ ] Les particules météo bougent (pluie/neige/étoiles selon la météo)
+- [ ] Le panneau "Pourquoi ce temps ?" affiche une explication
+- [ ] Lever/coucher du soleil, durée du jour et UV max s'affichent
+- [ ] La qualité de l'air (AQI) s'affiche en code couleur
+- [ ] Le lexique météo s'ouvre au clic
 - [ ] Les prévisions 7 jours s'affichent
 - [ ] Le bouton °C/°F bascule l'unité
 - [ ] Le bouton Actualiser recharge la météo
@@ -669,7 +713,7 @@ npx http-server -p 3000
 | **Network** | Requêtes vers `api.open-meteo.com` (status 200) |
 | **Application → Manifest** | Infos de l'app correctes |
 | **Application → Service Workers** | `sw.js` activé et running |
-| **Application → Cache Storage** | `aether-v3` avec les fichiers |
+| **Application → Cache Storage** | `aether-v8` avec les fichiers |
 | **Application → Local Storage** | `lastPlace`, `unit` sauvegardés |
 
 ### Tests automatisés possibles (non implémentés)
@@ -780,8 +824,6 @@ Netlify, Vercel, Firebase Hosting. Glisser-déposer le dossier = déployé.
 ### ❓ "Évolutions possibles ?"
 
 - Notifications météo (API Notifications)
-- Graphiques de température (Chart.js)
-- Mode sombre
 - Multi-villes favorites
 - Carte interactive (Leaflet.js)
 - Tests unitaires (Jest)

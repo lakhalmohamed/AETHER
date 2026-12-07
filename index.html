@@ -1,56 +1,127 @@
 <!DOCTYPE html>
-<!-- Fichier : index.html — page principale de AETHER -->
-<html lang="fr">
+<!-- File: index.html — main page of AETHER -->
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER</title>
+  <title>AETHER — Weather Studio</title>
   <link rel="stylesheet" href="css/style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b3d91" />
+  <meta name="theme-color" content="#10121c" />
 </head>
 <body>
-  <main class="card">
+  <!-- Animated weather particles canvas (rain, snow, stars, mist...) -->
+  <canvas id="fx" aria-hidden="true"></canvas>
 
-    <!-- En-tête : titre + bouton °C/°F -->
-    <header>
-      <h1>AETHER</h1>
-      <button id="unit" title="Basculer °C / °F">°C</button>
+  <main class="card dashboard">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="AETHER, home">
+        <span class="brand-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 21H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M8 3v3M4.5 4.5l2 2M2 7h3"/></svg></span>
+        <span><strong>AETHER</strong><small>WEATHER STUDIO</small></span>
+      </a>
+
+      <form id="search" autocomplete="off" role="search">
+        <span class="search-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+        <input id="q" type="search" placeholder="Search a city…" aria-label="City name" />
+        <button type="submit">Search</button>
+        <ul id="suggestions" class="hidden"></ul>
+      </form>
+
+      <div class="top-actions">
+        <button id="refresh" class="icon-button" type="button" aria-label="Refresh weather" title="Refresh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button id="unit" class="unit-button" type="button" title="Toggle °C / °F">°C</button>
+      </div>
     </header>
 
-    <!-- Recherche de ville avec suggestions automatiques -->
-    <form id="search" autocomplete="off">
-      <input id="q" type="text" placeholder="Rechercher une ville…" aria-label="Nom de la ville" />
-      <button type="submit">Rechercher</button>
-      <!-- Liste déroulante des suggestions (remplie par app.js) -->
-      <ul id="suggestions" class="hidden"></ul>
-    </form>
+    <div class="dashboard-grid">
+        <!-- ===== CURRENT WEATHER ===== -->
+        <section class="current panel" aria-label="Current weather">
+          <div class="current-copy">
+            <p class="eyebrow">CURRENT WEATHER <span id="daynight" class="daynight"></span></p>
+            <p id="city">Loading…</p>
+            <div class="temperature"><span id="temp">--°</span><span class="temperature-unit">C</span></div>
+            <p id="feels" class="feels"></p>
+            <p id="desc">Fetching forecast…</p>
+            <div class="details">
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-3 5-5 3 3-5z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span><small>WIND</small><strong><span id="windArrow" class="compass" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span><span id="wind">-- km/h</span></strong></span></p>
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.85 7 5.3c-.29 1.55-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg><span><small>HUMIDITY</small><strong id="humidity">--%</strong></span></p>
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span><small>UV INDEX</small><strong id="uv">--</strong></span></p>
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span><small>PRESSURE</small><strong id="pressure">-- hPa</strong></span></p>
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M8 17l-1 3M12 18l-1 3M16 17l-1 3"/></svg><span><small>PRECIP.</small><strong id="precip">-- mm</strong></span></p>
+              <p><svg class="ic detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg><span><small>GUSTS</small><strong id="gusts">-- km/h</strong></span></p>
+            </div>
+          </div>
+          <div class="weather-art" aria-hidden="true"><span id="icon" class="icon-slot"></span></div>
+          <span class="orb orb-one" aria-hidden="true"></span>
+          <span class="orb orb-two" aria-hidden="true"></span>
+        </section>
 
-    <!-- Nom de la ville affichée -->
-    <p id="city">Chargement…</p>
+        <!-- ===== 24H CURVE + HOURLY FORECAST ===== -->
+        <section class="panel hourly-panel" aria-labelledby="hourly-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">24-HOUR TREND</p><h2 id="hourly-title">Temperature &amp; precipitation</h2></div>
+            <span class="heading-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M12 9v4"/></svg> 24H</span>
+          </div>
+          <canvas id="tempCurve" height="120" aria-label="24-hour temperature curve"></canvas>
+          <ul id="hourly" class="hourly-list" aria-label="Hourly weather forecast"></ul>
+        </section>
 
-    <!-- Météo actuelle : icône + température + description -->
-    <section class="current">
-      <span id="icon">⛅</span>
-      <div class="meta">
-        <span id="temp">--°</span>
-        <p id="desc"></p>
-        <div class="details">
-          <p>💨 Vent : <span id="wind">-- km/h</span></p>
-          <p>💧 Humidité : <span id="humidity">--%</span></p>
-        </div>
-      </div>
-    </section>
+        <!-- ===== 7-DAY FORECAST ===== -->
+        <section class="panel week-panel" aria-labelledby="forecast-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">COMING DAYS</p><h2 id="forecast-title">This week</h2></div>
+            <span class="heading-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> 7 DAYS</span>
+          </div>
+          <ul id="forecast"></ul>
+          <p class="week-note"><span class="note-dot" aria-hidden="true"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L19.5 10l-5.6 1.2L12 17l-1.9-5.8L4.5 10l5.6-1.2z"/></svg> Local forecasts updated in real time</p>
+        </section>
 
-    <!-- Prévisions sur 7 jours (remplies par app.js) -->
-    <h2 class="forecast-title">7 prochains jours</h2>
-    <ul id="forecast"></ul>
+        <!-- ===== WHY? (educational panel) ===== -->
+        <section class="panel insight-panel" aria-labelledby="insight-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">UNDERSTAND THE WEATHER</p><h2 id="insight-title">Why is it like this?</h2></div>
+            <span class="heading-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5A5.9 5.9 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+          </div>
+          <div id="insight" class="insight">
+            <h3 id="insight-head">Loading…</h3>
+            <p id="insight-text"></p>
+            <p id="insight-tip" class="insight-tip"></p>
+          </div>
+        </section>
 
-    <button id="refresh">Actualiser</button>
+        <section class="panel env-panel" aria-labelledby="env-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">DAY CYCLE</p><h2 id="env-title">Environment</h2></div>
+            <span class="heading-mark" id="daylength" aria-hidden="true">--</span>
+          </div>
+          <div class="env-grid">
+            <div class="env-item"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v8"/><path d="m8 8 4-4 4 4"/><path d="M2 17h20"/><path d="M7 13a5 5 0 0 1 10 0"/></svg><div><small>SUNRISE</small><strong id="sunrise">--:--</strong></div></div>
+            <div class="env-item"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v8"/><path d="m8 16 4 4 4-4"/><path d="M2 7h20"/><path d="M7 11a5 5 0 0 0 10 0"/></svg><div><small>SUNSET</small><strong id="sunset">--:--</strong></div></div>
+            <div class="env-item"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><div><small>MAX UV</small><strong id="uvmax">--</strong></div></div>
+            <div class="env-item"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg><div><small>MAX WIND (7D)</small><strong id="windmax">--</strong></div></div>
+            <div class="env-item wide"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M8 17l-1 3M12 18l-1 3M16 17l-1 3"/></svg><div><small>RAINFALL (7 DAYS)</small><strong id="rain7">-- mm</strong></div></div>
+            <div class="env-item wide aqi"><svg class="ic env-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/></svg><div><small>AIR QUALITY · US AQI</small><strong id="aqi">--</strong><em id="aqi-sub" class="aqi-sub"></em></div></div>
+          </div>
+        </section>
 
+        <section class="panel lex-panel" aria-labelledby="lex-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">GLOSSARY</p><h2 id="lex-title">Weather terms</h2></div>
+            <span class="heading-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+          </div>
+          <details class="term"><summary><svg class="ic term-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>Weather code (WMO)</summary><p>International standard of the World Meteorological Organization. Each numeric code (0 = clear sky … 99 = violent thunderstorm) describes sky conditions in a normalized way across all countries.</p></details>
+          <details class="term"><summary><svg class="ic term-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Atmospheric pressure</summary><p>Measured in hectopascals (hPa). A <strong>rise</strong> usually announces stable weather (anticyclone); a <strong>drop</strong> often precedes a deterioration (front, rain).</p></details>
+          <details class="term"><summary><svg class="ic term-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.85 7 5.3c-.29 1.55-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>Relative humidity</summary><p>Share of water vapor in the air relative to the maximum possible at that temperature. 100 % = saturation (fog, dew); warm air holds more, hence a stronger "muggy" feeling in summer.</p></details>
+          <details class="term"><summary><svg class="ic term-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M12 9v4"/></svg>Feels-like temperature</summary><p>Combines temperature, wind and humidity to estimate what the body actually perceives. Wind accelerates heat loss (wind chill); humidity blocks sweat evaporation.</p></details>
+          <details class="term"><summary><svg class="ic term-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>UV index</summary><p>Scale from 0 to 11+ measuring ultraviolet intensity. Above 6, sun protection is recommended; above 8, limit exposure.</p></details>
+        </section>
+    </div>
+
+    <footer class="dashboard-footer"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L19.5 10l-5.6 1.2L12 17l-1.9-5.8L4.5 10l5.6-1.2z"/></svg> DESIGNED FOR THE WEATHER</span><span>AETHER <span aria-hidden="true">·</span> YOUR DAILY FORECAST</span></footer>
   </main>
 
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

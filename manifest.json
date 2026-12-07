@@ -1,11 +1,11 @@
 {
-  "name": "AETHER",
+  "name": "AETHER — Weather Studio",
   "short_name": "AETHER",
-  "description": "Application météo simple - projet Web Technologies",
+  "description": "Educational PWA weather app: forecasts, air quality, charts and explained concepts",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#87ceeb",
-  "theme_color": "#0b3d91",
+  "background_color": "#0a0c15",
+  "theme_color": "#10121c",
   "icons": [
     {
       "src": "img/icon.svg",

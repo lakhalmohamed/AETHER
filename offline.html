@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<!-- Page affichée quand il n'y a PAS internet.
-     Elle est sauvegardée dans le cache par sw.js,
-     donc elle peut s'afficher même hors-ligne. -->
-<html lang="fr">
+<!-- Page shown when there is NO internet connection.
+     It is saved in the cache by sw.js,
+     so it can display even offline. -->
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER - Hors ligne</title>
+  <title>AETHER — Offline</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b3d91" />
+  <meta name="theme-color" content="#10121c" />
 </head>
 <body>
   <main class="card">
-    <span class="offline-icon">📡</span>
-    <h1>Pas de connexion</h1>
-    <p>AETHER fonctionne hors-ligne pour son interface,
-       mais les données météo ont besoin d'internet.</p>
-    <p class="hint">Reconnectez-vous puis réessayez.</p>
-    <button onclick="location.reload()">Réessayer</button>
-    <a href="./index.html">← Retour à l'accueil</a>
+    <span class="offline-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 4.17-2.17"/><path d="M2 8.82a15 15 0 0 1 4.66-2.53"/><path d="m3 3 18 18"/></svg></span>
+    <h1>No connection</h1>
+    <p>AETHER works offline for its interface,
+       but weather data needs the internet.</p>
+    <p class="hint">Reconnect, then try again.</p>
+    <button onclick="location.reload()">Retry</button>
+    <a href="./index.html">← Back to home</a>
   </main>
 </body>
 </html>
