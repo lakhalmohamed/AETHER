@@ -141,6 +141,7 @@ async function loadWeather(place) {
     svgIcon(isDay ? 'sun' : 'moon', 'ic-sm') + (isDay ? ' DAY' : ' NIGHT');
   $('feels').textContent = 'Feels like ' + fmtTemp(c.apparent_temperature) +
     ' · ' + info.t;
+
   $('desc').textContent = info.t;
   $('city').textContent = place.name + ', ' + place.country;
 

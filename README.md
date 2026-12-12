@@ -1,13 +1,15 @@
-# AETHER 🌦️
+# AETHER — Weather Studio
 
-> Application météo **installable (PWA)** — Projet universitaire
+> Progressive Web App météo **installable et offline-ready** — projet universitaire
 > *Web Technologies & Distributed Architectures*
 >
-> **Stack :** HTML5 · CSS3 · JavaScript vanilla · Open-Meteo API · Service Worker · Web App Manifest
+> **Stack :** HTML5 · CSS3 · JavaScript vanilla · Open-Meteo APIs · Service Worker · Web App Manifest · Canvas 2D · SVG icons · localStorage
+>
+> Langue de l'interface : **anglais**. Ce README est rédigé en français.
 
 ---
 
-## 📑 Table des matières
+## Table des matières
 
 1. [Présentation](#1-présentation)
 2. [Fonctionnalités détaillées](#2-fonctionnalités-détaillées)
@@ -31,18 +33,21 @@
 
 ## 1. Présentation
 
-**AETHER** est une Progressive Web App (PWA) météo. Elle offre une
-expérience identique à une application native (icône sur le bureau,
-plein écran, mode hors-ligne) tout en étant composée uniquement de
-**HTML + CSS + JavaScript** — sans framework, sans backend, sans base
-de données.
+**AETHER — Weather Studio** est une Progressive Web App (PWA) météo. Elle offre une
+expérience proche d'une application native — icône sur le bureau/écran
+d'accueil, fenêtre `standalone`, interface disponible hors-ligne — tout en
+étant composée uniquement de **HTML + CSS + JavaScript**, sans framework,
+sans backend propre et sans base de données.
+
+L'application consomme directement les API publiques **Open-Meteo** depuis le
+navigateur : géocodage, prévisions météo et qualité de l'air.
 
 ### Objectifs pédagogiques
 
 - Comprendre le triptyque **HTML / CSS / JS** et leurs interactions
-- Consommer une **API REST** externe (Open-Meteo)
+- Consommer des **API REST** externes (Open-Meteo)
 - Mettre en œuvre les concepts **PWA** : manifest, service worker, offline
-- Manipuler le **DOM**, les **événements**, le **stockage local**
+- Manipuler le **DOM**, les **événements**, le **stockage local**, le **Canvas 2D**
 - Appliquer les principes des **systèmes distribués** : client, API,
   requêtes HTTP, JSON, cache
 
@@ -53,92 +58,98 @@ de données.
 | # | Fonctionnalité | Description technique | Fichier |
 |---|---|---|---|
 | 1 | Recherche de ville | Géocodage via `geocoding-api.open-meteo.com` | `js/app.js` |
-| 2 | Suggestions automatiques | Debounce 300ms + dropdown cliquable | `js/app.js` |
-| 3 | Météo actuelle | Température, icône, vent, humidité | `js/app.js` |
-| 4 | Prévisions horaires | Température, état du ciel et probabilité de pluie pour les 6 prochaines heures | `js/app.js` |
-| 5 | Prévisions 7 jours | Max/min quotidiens + icônes | `js/app.js` |
-| 6 | Bascule °C / °F | Conversion + mémorisation `localStorage` | `js/app.js` |
-| 7 | Mémorisation ville | Dernière ville rechargée au démarrage | `js/app.js` |
-| 8 | Géolocalisation | `navigator.geolocation` en fallback | `js/app.js` |
-| 9 | Mode hors-ligne | Cache-first + page `offline.html` | `sw.js` |
-| 10 | Installation PWA | Manifest + icône + `standalone` | `manifest.json` |
-| 11 | Design responsive | Tableau de bord sombre, prévisions horaires et mise en page PC/mobile | `css/style.css` |
-| 12 | Effets météo animés | Particules canvas : pluie, neige, étoiles, brume, éclairs d'orage | `js/app.js` |
-| 13 | Courbe 24 h | Température + probabilités de pluie sur canvas 2D | `js/app.js` |
-| 14 | Données enrichies | Ressenti, UV, pression, rafales, lever/coucher, durée du jour | `js/app.js` |
-| 15 | Qualité de l'air | 2ᵉ API Open-Meteo (US AQI + PM2.5), code couleur | `js/app.js` |
-| 16 | Panneau pédagogique | Explication du temps + lexique météo interactif | `index.html`, `js/app.js` |
+| 2 | Suggestions automatiques | Debounce 300 ms, 5 résultats, dropdown cliquable | `js/app.js` |
+| 3 | Météo actuelle | Température, icône SVG, jour/nuit, ressenti, description | `js/app.js`, `js/icons.js` |
+| 4 | Détails actuels | Vent + boussole, humidité, UV, pression, précipitations, rafales | `js/app.js`, `index.html` |
+| 5 | Prévisions horaires | 6 cartes horaires + courbe Canvas 2D sur 24 h | `js/app.js` |
+| 6 | Prévisions 7 jours | Max/min quotidiens, icônes, pluie, barres de plage | `js/app.js` |
+| 7 | Bascule °C / °F | Conversion JS + mémorisation `localStorage` | `js/app.js` |
+| 8 | Mémorisation ville | Dernière ville rechargée au démarrage (`lastPlace`) | `js/app.js` |
+| 9 | Géolocalisation | `navigator.geolocation` au premier lancement / refresh | `js/app.js` |
+| 10 | Mode hors-ligne | Cache-first Service Worker + page `offline.html` | `sw.js`, `offline.html` |
+| 11 | Installation PWA | Manifest + icône SVG + `display: standalone` | `manifest.json` |
+| 12 | Design responsive | Dashboard multi-panneaux, breakpoints 900/600/380 px | `css/style.css` |
+| 13 | Effets météo animés | Particules Canvas : pluie, neige, étoiles, brume, orages | `js/app.js` |
+| 14 | Données enrichies | Lever/coucher, durée du jour, UV max, vent max 7 j, pluie 7 j | `js/app.js` |
+| 15 | Qualité de l'air | API `air-quality-api.open-meteo.com` : US AQI + PM2.5 | `js/app.js` |
+| 16 | Panneaux pédagogiques | Explication du temps + lexique météo interactif | `index.html`, `js/app.js` |
 
 ---
 
 ## 3. Stack technique
 
-| Technologie | Version/Type | Rôle |
+| Technologie | Type | Rôle |
 |---|---|---|
 | HTML5 | Standard | Structure sémantique de la page |
-| CSS3 | Standard | Tableau de bord responsive, grille, dégradés et micro-interactions |
-| JavaScript | ES6+ vanilla | Logique métier, DOM, fetch, events |
-| Open-Meteo | API REST gratuite | Données météo (sans clé API) |
+| CSS3 | Standard | Dashboard responsive, panneaux translucides, micro-interactions |
+| JavaScript | ES6+ vanilla | Logique métier, DOM, fetch, events, Canvas 2D |
+| Open-Meteo | API REST publique | Géocodage, météo, qualité de l'air — sans clé API |
 | Web App Manifest | JSON | Configuration d'installation PWA |
-| Service Worker | JS | Cache, offline, interception réseau |
-| localStorage | Web API | Persistance clé-valeur côté client |
-| Google Fonts | CDN | Typographie (Inter) |
+| Service Worker | JS | Cache, interception réseau, offline |
+| Cache Storage API | Web API | Stockage des assets et réponses GET |
+| localStorage | Web API | Persistance `lastPlace` et `unit` |
+| SVG inline | Icônes | Pictogrammes météo/UI via `js/icons.js` |
+| Google Fonts | CDN | Typographie Inter, avec fallback système |
 
-> **Ce qui n'est PAS utilisé** : React, Vue, Angular, Node.js backend,
-> Express, bases de données, bundlers (Webpack/Vite), npm packages.
-> Le projet est volontairement minimal pour la compréhension.
+> **Ce qui n'est PAS utilisé** : React, Vue, Angular, backend Node/Express,
+> base de données, bundler, packages npm applicatifs. Le projet reste
+> volontairement minimal pour la compréhension.
 
 ---
 
 ## 4. Architecture & systèmes distribués
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│                      NAVIGATEUR                          │
-│                                                           │
-│  ┌─────────┐   lien     ┌──────────┐                     │
-│  │ index   │───────────►│css/style│  (design)            │
-│  │ .html   │            └──────────┘                     │
-│  │         │   script    ┌──────────┐                     │
-│  │         │───────────►│ js/app.js│                     │
-│  │         │            └────┬─────┘                     │
-│  │         │                 │ fetch() HTTP/HTTPS        │
-│  │         │                 ▼                           │
-│  │         │          ┌─────────────┐                    │
-│  │         │          │  Open-Meteo │  (API externe)     │
-│  │         │          │  API (REST) │                    │
-│  │         │          └─────────────┘                    │
-│  │         │                                            │
-│  │         │   register  ┌──────────┐                    │
-│  │         │───────────►│   sw.js  │                    │
-│  │         │            └────┬─────┘                    │
-│  │         │                 │                           │
-│  │         │            ┌────▼─────┐                    │
-│  │         │            │  Cache   │  (Cache Storage API)│
-│  │         │            │ Storage  │                    │
-│  └─────────┘            └──────────┘                    │
-│                                                           │
-│  manifest.json ──► config PWA (installable)              │
-└──────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                         NAVIGATEUR                          │
+│                                                              │
+│  ┌──────────┐    <link>    ┌────────────┐  <script>         │
+│  │ index.html├────────────►│ css/style  │                   │
+│  │          │               └────────────┘                   │
+│  │          │    <script>  ┌────────────┐  <script>         │
+│  │          ├─────────────►│ js/icons.js├──────────────┐     │
+│  │          │               └────────────┘             │     │
+│  │          ├─────────────►┌────────────┐              │     │
+│  │          │               │ js/app.js ├──────────────┼─────┤
+│  └────┬─────┘               └─────┬──────┘              │     │
+│       │ register                  │ fetch() HTTP/HTTPS  │     │
+│       ▼                           ▼                     │     │
+│  ┌─────────┐               ┌──────────────┐             │     │
+│  │  sw.js  │               │  Open-Meteo  │◄────────────┘     │
+│  └────┬────┘               │     APIs     │                   │
+│       │                    └──────────────┘                   │
+│       ▼                                                       │
+│  ┌─────────────┐                                              │
+│  │ Cache Storage│                                              │
+│  └─────────────┘                                              │
+│                                                              │
+│  manifest.json ──► identité PWA / installabilité             │
+└──────────────────────────────────────────────────────────────┘
 ```
+
+### Endpoints consommés
+
+| Endpoint | Usage |
+|---|---|
+| `geocoding-api.open-meteo.com/v1/search` | Nom de ville → latitude/longitude |
+| `api.open-meteo.com/v1/forecast` | Prévisions courantes, horaires, journalières |
+| `air-quality-api.open-meteo.com/v1/air-quality` | US AQI + PM2.5 |
 
 ### Concepts des systèmes distribués illustrés
 
 | Concept | Application dans AETHER |
 |---|---|
-| **Client-serveur** | Le navigateur (client) appelle l'API Open-Meteo (serveur) |
-| **API REST** | Endpoints HTTP GET retournant du JSON |
-| **Sérialisation** | Les données sont échangangées en JSON |
-| **Cache distribué** | Le Service Worker met en cache côté client |
-| **Résilience** | `try/catch`, `offline.html`, messages d'erreur |
-| **Latence** | `debounce` pour limiter les requêtes API |
-| **Statelessness** | Chaque requête API est indépendante |
+| Client-serveur | Le navigateur appelle directement les API Open-Meteo |
+| API REST | Endpoints HTTP GET retournant du JSON |
+| Sérialisation | Échanges en JSON, parsing via `response.json()` |
+| Cache distribué | Service Worker + Cache Storage côté client |
+| Résilience | `try/catch`, `offline.html`, suggestions silencieuses |
+| Latence | Debounce 300 ms pour limiter les appels de géocodage |
+| Statelessness | Requêtes API indépendantes, état local dans `localStorage` |
 
 ---
 
 ## 5. Structure des fichiers
-
-Le projet est organisé en dossiers par responsabilité :
 
 ```
 AETHER/
@@ -152,24 +163,25 @@ AETHER/
 │   └── style.css       → Tout le design (CSS3)
 │
 ├── js/
+│   ├── icons.js        → Bibliothèque d'icônes SVG inline
 │   └── app.js          → Toute la logique (JavaScript)
 │
 └── img/
     └── icon.svg        → Icône de l'application
 ```
 
-> ⚠️ **`sw.js` doit rester à la racine** : un Service Worker ne contrôle
-> que son propre dossier et ses sous-dossiers (son "scope"). S'il était
-> dans `js/`, il ne pourrait pas intercepter les requêtes de `index.html`.
+> `sw.js` doit rester à la racine : un Service Worker ne contrôle que son
+> propre dossier et ses sous-dossiers (son "scope").
 
-**Règle de communication :**
+### Règles de communication
 
 - `index.html` lie `css/style.css` (`<link rel="stylesheet">`)
 - `index.html` lie `manifest.json` (`<link rel="manifest">`)
-- `index.html` charge `js/app.js` (`<script src="js/app.js">`)
-- `js/app.js` enregistre `sw.js` (`navigator.serviceWorker.register`)
-- `manifest.json` référence `img/icon.svg` et `index.html`
-- `sw.js` met en cache tous les fichiers essentiels
+- `index.html` charge Google Fonts (Inter) puis `js/icons.js` et `js/app.js`
+- `js/icons.js` expose `svgIcon(name, className)` utilisé par `js/app.js`
+- `js/app.js` enregistre `sw.js` via `navigator.serviceWorker.register`
+- `manifest.json` référence `img/icon.svg` et `start_url`
+- `sw.js` met en cache les fichiers essentiels listés dans `ASSETS`
 
 ---
 
@@ -179,14 +191,22 @@ AETHER/
 
 ```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
-  <!-- Méta-informations : charset, viewport, titre, liens CSS/manifest -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER — Weather Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10121c" />
 </head>
 <body>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <main class="card dashboard">
-    <!-- Barre d'outils, météo actuelle, prévisions horaires et semaine -->
+    <!-- topbar, météo actuelle, panneaux horaires/semaine/environnement/lexique -->
   </main>
+  <script src="js/icons.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
@@ -194,30 +214,38 @@ AETHER/
 
 ### Éléments clés et leurs `id`
 
-| Élément HTML | `id` | Rôle | Rempli par |
+| Élément | `id` | Rôle | Rempli par |
 |---|---|---|---|
-| `<form>` | `search` | Formulaire de recherche | `js/app.js` écoute `submit` |
-| `<input>` | `q` | Champ texte ville | `js/app.js` lit `.value` |
-| `<ul>` | `suggestions` | Liste suggestions | `js/app.js` remplit `.innerHTML` |
-| `<p>` | `city` | Nom de la ville | `js/app.js` écrit `.textContent` |
-| `<span>` | `icon` | Icône météo | `js/app.js` (emoji) |
-| `<span>` | `temp` | Température | `js/app.js` (ex: "22°") |
-| `<p>` | `desc` | Description temps | `js/app.js` |
-| `<span>` | `wind` | Vitesse vent | `js/app.js` |
-| `<span>` | `humidity` | Humidité | `js/app.js` |
-| `<ul>` | `hourly` | Prévisions des six prochaines heures | `js/app.js` → `renderHourly()` |
-| `<ul>` | `forecast` | Prévisions 7 jours | `js/app.js` → `renderForecast()` |
-| `<button>` | `unit` | Bascule °C/°F | `js/app.js` écoute `click` |
-| `<button>` | `refresh` | Actualiser | `js/app.js` écoute `click` |
+| `<canvas>` | `fx` | Particules météo plein écran | `js/app.js` |
+| `<form>` | `search` | Recherche ville | `submit` listener |
+| `<input>` | `q` | Champ ville | `input` listener |
+| `<ul>` | `suggestions` | Suggestions géocodage | listeners `input` / `click` |
+| `<button>` | `refresh` | Actualiser la météo | `click` listener |
+| `<button>` | `unit` | Bascule °C/°F | `click` listener |
+| `<p>` | `city` | Ville affichée | `loadWeather()` |
+| `<span>` | `daynight` | Badge DAY/NIGHT | `loadWeather()` |
+| `<span>` | `temp` | Température | `loadWeather()` |
+| `<p>` | `feels` | Température ressentie + description | `loadWeather()` |
+| `<p>` | `desc` | Description météo | `loadWeather()` |
+| `<span>` | `icon` | Icône météo SVG | `svgIcon()` |
+| `<span>` | `windArrow` | Flèche direction vent | `transform` CSS |
+| `<span>` | `wind`, `humidity`, `uv`, `pressure`, `precip`, `gusts` | Détails actuels | `loadWeather()` |
+| `<canvas>` | `tempCurve` | Courbe température 24 h | `drawCurve()` |
+| `<ul>` | `hourly` | 6 prochaines heures | `renderHourly()` |
+| `<ul>` | `forecast` | Prévisions 7 jours | `renderForecast()` |
+| `<div>` | `insight`, `insight-head`, `insight-text`, `insight-tip` | Panneau pédagogique | `renderInsight()` |
+| `<span>` | `daylength` | Durée du jour | `renderEnv()` |
+| `<strong>` | `sunrise`, `sunset`, `uvmax`, `windmax`, `rain7`, `aqi` | Données environnement | `renderEnv()`, `loadAir()` |
+| `<em>` | `aqi-sub` | Détail PM2.5 | `loadAir()` |
 
 ### Bonnes pratiques HTML utilisées
 
-- `lang="fr"` → accessibilité + SEO
-- `charset="UTF-8"` → accents corrects
-- `viewport` → responsive mobile
-- `aria-label` → accessibilité lecteur d'écran
-- `autocomplete="off"` → pas de suggestions navigateur sur le champ
-- `<main>`, `<section>`, `<header>` → HTML sémantique
+- `lang="en"` pour l'accessibilité et le SEO
+- `charset="UTF-8"` pour les caractères spéciaux
+- `viewport` pour le responsive mobile
+- `aria-label`, `aria-labelledby`, `aria-hidden` pour l'accessibilité
+- `autocomplete="off"` sur la recherche
+- Balises sémantiques : `main`, `section`, `header`, `footer`, `form`
 
 ---
 
@@ -225,145 +253,186 @@ AETHER/
 
 ### Philosophie de design
 
-Le tableau de bord utilise une palette sombre, des panneaux contrastés,
-une illustration météo lumineuse et une grille qui passe de deux colonnes
-sur grand écran à une colonne sur écran étroit. Les prévisions horaires et
-hebdomadaires se réorganisent également pour rester lisibles sur mobile.
+Le design final est un **dashboard clair style "Google Weather"** :
+
+- fond dégradé qui change selon la météo (`body[data-weather]`) et le jour/nuit (`body.night`)
+- panneaux translucides blancs avec `backdrop-filter`
+- accent bleu `#0b57d0`
+- grille 12 colonnes sur desktop, empilement sur tablette/mobile
+- particules Canvas derrière la carte pour pluie/neige/étoiles/brume/orage
+
+Les anciennes variantes sombres "glassmorphism" restent dans le fichier comme
+couches de base, mais le thème clair est appliqué en fin de fichier.
 
 ### Techniques CSS utilisées
 
 | Technique | Exemple | Effet |
 |---|---|---|
-| Flexbox | `display: flex` + `justify-content` | Alignement horizontal/vertical |
-| Animations | `@keyframes` + `animation` | Nuages flottants, carte entrée, icône |
-| Transitions | `transition: transform 0.15s` | Effets au survol fluides |
-| Dégradés | `linear-gradient` | Fond animé, titre, boutons |
-| Media queries | `@media (max-width: 900px/600px/380px)` | Grille tablette et mises en page mobile |
-| Pseudo-éléments | `::before`, `::after` | Reflets et décors météo |
-| `clamp()` | `clamp()` | Typographie, espacements et illustration adaptatifs |
+| CSS Grid | `grid-template-columns: repeat(12, ...)` | Dashboard multi-panneaux |
+| Flexbox | `display: flex` + `gap` | Alignements et détails météo |
+| Animations | `@keyframes aurora/cardIn/bob/glow/icSpin` | Entrée, icônes, particules UI |
+| Transitions | `transition: transform/background` | Micro-interactions au survol |
+| Dégradés | `linear-gradient`, `radial-gradient` | Fonds météo et panneaux |
+| Media queries | `min-width: 901px`, `max-width: 900/600/380px` | Desktop, tablette, mobile |
+| `clamp()` | Tailles fluides | Typographie et espacements adaptatifs |
+| `prefers-reduced-motion` | Désactive animations | Accessibilité |
 
-### Palette de couleurs
+### Palette actuelle
 
 ```
-Fond          : #090a11  (arrière-plan)
-Panneaux      : #14151e  (cartes et prévisions)
-Ambre         : #f4bd83  (accents et météo principale)
-Texte         : #f4f3f8  (contenu principal)
+Jour clair      : dégradés bleus #bae6fd → #f8fafc
+Nuit            : dégradés sombres #0f172a → #1e293b
+Panneaux        : rgba(255,255,255,0.68–0.85)
+Accent          : #0b57d0
+Texte jour      : #0f172a / #334155 / #64748b
+Texte nuit      : #e2e8f0 / #cbd5e1
 ```
 
 ---
 
 ## 8. Le JavaScript — js/app.js
 
-### Structure du fichier (9 sections)
+### Structure du fichier
 
 ```js
-// 1. OUTILS      : $, WMO, DAYS, unit, toTemp, fmtTemp, fmtSpeed, hhmm
-// 2. GÉOCODAGE   : geocode(name) → coordonnées
-// 3. MÉTÉO       : loadWeather(place), renderHourly, drawCurve,
-//                  renderForecast, renderEnv, renderInsight, loadAir
-// 4. FX CANVAS   : particules animées (pluie, neige, brume, orage)
-// 5. RECHERCHE   : submit, suggestions, debounce, clic suggestion
-// 6. BOUTONS     : refresh, °C/°F
+// 1. OUTILS        : $, WMO, DAYS, unit, conversions, formatage
+// 2. GÉOCODAGE     : geocode(name, count)
+// 3. MÉTÉO         : loadWeather, renderForecast, renderEnv,
+//                    renderHourly, drawCurve, renderInsight, loadAir
+// 4. FX CANVAS     : particules animées + éclairs d'orage
+// 5. RECHERCHE     : submit, suggestions, debounce, clic suggestion
+// 6. BOUTONS       : refresh, °C/°F
 // 7. GÉOLOCALISATION : detectLocation()
-// 8. DÉMARRAGE + redimensionnement
-// 9. SERVICE WORKER
+// 8. DÉMARRAGE     : lastPlace / geolocation / resize
+// 9. SERVICE WORKER : register('sw.js')
 ```
 
-### Fonction `geocode(name, count)`
+### Table WMO actuelle
+
+Open-Meteo retourne des **codes WMO numériques**. `WMO` associe chaque code à
+une clé d'icône SVG et un libellé anglais :
+
+```js
+const WMO = {
+  0:  { i: 'sun',           t: 'Clear sky' },
+  1:  { i: 'cloudSun',      t: 'Mainly clear' },
+  2:  { i: 'cloudSun',      t: 'Partly cloudy' },
+  3:  { i: 'cloud',         t: 'Overcast' },
+  45: { i: 'fog',           t: 'Fog' },
+  61: { i: 'cloudRain',     t: 'Light rain' },
+  71: { i: 'cloudSnow',     t: 'Light snow' },
+  95: { i: 'cloudLightning',t: 'Thunderstorm' },
+  // ... codes complets dans js/app.js
+};
+
+function wmoIcon(code, isDay = 1) {
+  if (code === 0) return isDay ? 'sun' : 'moon';
+  if (code === 1 || code === 2) return isDay ? 'cloudSun' : 'cloudMoon';
+  return (WMO[code] || {}).i || 'cloud';
+}
+```
+
+Les icônes sont rendues par `svgIcon()` depuis `js/icons.js`, pas par des emojis.
+
+### Géocodage
 
 ```js
 async function geocode(name, count = 1) {
   const url =
     'https://geocoding-api.open-meteo.com/v1/search' +
     '?name=' + encodeURIComponent(name) +
-    '&count=' + count + '&language=fr&format=json';
+    '&count=' + count + '&language=en&format=json';
 
   const data = await (await fetch(url)).json();
   return data.results || [];
 }
 ```
 
-- `async` : fonction contenant des `await`
-- `await fetch(url)` : attend la réponse HTTP
-- `await response.json()` : parse le JSON
-- `encodeURIComponent` : encode les espaces et caractères spéciaux
-- `count` : nombre de résultats (1 pour recherche, 5 pour suggestions)
+- `count = 1` pour la recherche directe
+- `count = 5` pour les suggestions pendant la frappe
 
-### Fonction `loadWeather(place)`
+### `loadWeather(place)` — flux principal
 
 ```js
 async function loadWeather(place) {
-  // 1. Sauvegarde la ville dans localStorage
   lastPlace = place;
   localStorage.setItem('lastPlace', JSON.stringify(place));
 
-  // 2. Affiche "⏳" pendant le chargement
-  $('city').textContent = place.name + ', ' + place.country + ' ⏳';
-
-  // 3. Construit l'URL de l'API météo
-  const url = '...forecast?latitude=...&longitude=...' +
-    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
-    '&hourly=temperature_2m,weather_code,precipitation_probability' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+  const url =
+    'https://api.open-meteo.com/v1/forecast' +
+    '?latitude=' + place.latitude +
+    '&longitude=' + place.longitude +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,' +
+    'is_day,precipitation,weather_code,pressure_msl,' +
+    'wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+    '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
+    'sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max' +
     '&timezone=auto&forecast_days=7';
 
-  // 4. Fetch + parse
   const data = await (await fetch(url)).json();
   const c = data.current;
 
-  // 5. Traduit le code météo
-  const info = WMO[c.weather_code] || ['❓', 'Inconnu'];
+  const group = weatherGroup(c.weather_code);
+  document.body.dataset.weather = group;
+  document.body.classList.toggle('night', !c.is_day);
+  setFX(group, c.is_day ? 1 : 0);
 
-  // 6. Remplit le DOM
-  $('icon').textContent = info[0];
+  $('icon').innerHTML = svgIcon(wmoIcon(c.weather_code, c.is_day), 'ic-hero');
   $('temp').textContent = fmtTemp(c.temperature_2m);
-  $('desc').textContent = info[1];
-  $('wind').textContent = ...;
-  $('humidity').textContent = c.relative_humidity_2m + '%';
-  $('city').textContent = place.name + ', ' + place.country;
+  $('desc').textContent = wmoInfo(c.weather_code).t;
 
-  // 7. Prévisions horaires et journalières
-  renderHourly(data.hourly, data.current.time);
   renderForecast(data.daily);
+  renderEnv(data.daily);
+  renderHourly(data.hourly, data.current.time);
+  renderInsight(group, c.is_day ? 1 : 0, c, data.daily, data.hourly);
+  loadAir(place).catch(() => {});
 }
 ```
 
-### Debounce pour les suggestions
+Points importants :
+
+- `weatherGroup(code)` choisit le fond CSS et les particules Canvas
+- `wmoIcon(code, isDay)` gère les variantes jour/nuit
+- `loadAir()` est non bloquante : si l'API qualité de l'air échoue, le reste
+  de l'app continue de fonctionner
+- `renderHourly()` affiche 6 cartes et dessine `drawCurve()` sur 24 h
+- `renderForecast()` ajoute des barres de plage min/max et l'icône de pluie
+
+### Debounce des suggestions
 
 ```js
 let debounceTimer;
 $('q').addEventListener('input', () => {
-  clearTimeout(debounceTimer);   // annule le timer précédent
+  clearTimeout(debounceTimer);
   const q = $('q').value.trim();
   if (q.length < 3) { hideSuggestions(); return; }
 
   debounceTimer = setTimeout(async () => {
     const results = await geocode(q, 5);
-    // ...affiche les suggestions
-  }, 300);   // attend 300ms après la dernière frappe
+    // remplit #suggestions puis l'affiche
+  }, 300);
 });
 ```
 
-**Pourquoi ?** Sans debounce, chaque lettre tapée déclencherait une requête
-API → surcharge + lag. Avec, on attend que l'utilisateur arrête de taper.
+Sans debounce, chaque frappe déclencherait une requête API.
 
-### La table WMO
+### Démarrage et Service Worker
 
-Open-Meteo utilise des **codes numériques** (standard WMO) :
+```js
+updateUnitButton();
 
-| Code | Signification | Icône | Texte |
-|---|---|---|---|
-| 0 | Ciel dégagé | ☀️ | Ciel dégagé |
-| 1 | Plutôt dégagé | 🌤️ | Plutôt dégagé |
-| 2 | Partiellement nuageux | ⛅ | Partiellement nuageux |
-| 3 | Couvert | ☁️ | Couvert |
-| 45/48 | Brouillard | 🌫️ | Brouillard |
-| 51-55 | Bruine | 🌦️ | Bruine |
-| 61-65 | Pluie | 🌧️ | Pluie |
-| 71-75 | Neige | 🌨️ | Neige |
-| 80-82 | Averses | 🌦️/⛈️ | Averses |
-| 95-99 | Orage | ⛈️ | Orage |
+const saved = localStorage.getItem('lastPlace');
+if (saved) {
+  loadWeather(JSON.parse(saved)).catch(() => detectLocation());
+} else {
+  detectLocation();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+```
 
 ---
 
@@ -371,19 +440,20 @@ Open-Meteo utilise des **codes numériques** (standard WMO) :
 
 ### Pourquoi Open-Meteo ?
 
-- ✅ **Gratuite** sans clé API
-- ✅ **CORS** activé → appelable depuis le navigateur
-- ✅ Données actuelles + prévisions 16 jours
-- ✅ Deux endpoints utiles : géocodage + météo
+- API publique et gratuite, sans clé
+- CORS activé : appelable directement depuis le navigateur
+- Données actuelles + prévisions journalières/horaires
+- Plusieurs endpoints spécialisés : géocodage, météo, qualité de l'air
 
-### Endpoint 1 : Géocodage
+### Endpoint 1 — Géocodage
 
 ```
 GET https://geocoding-api.open-meteo.com/v1/search
-    ?name=paris&count=5&language=fr&format=json
+    ?name=paris&count=5&language=en&format=json
 ```
 
-Réponse :
+Réponse utile :
+
 ```json
 {
   "results": [
@@ -398,7 +468,7 @@ Réponse :
 }
 ```
 
-### Endpoint 2 : Météo
+### Endpoint 2 — Prévisions météo
 
 ```
 GET https://api.open-meteo.com/v1/forecast
@@ -406,13 +476,13 @@ GET https://api.open-meteo.com/v1/forecast
     &current=temperature_2m,relative_humidity_2m,apparent_temperature,
             is_day,precipitation,weather_code,pressure_msl,
             wind_speed_10m,wind_direction_10m,wind_gusts_10m
-    &hourly=temperature_2m,weather_code,precipitation_probability
+    &hourly=temperature_2m,weather_code,precipitation_probability,is_day
     &daily=weather_code,temperature_2m_max,temperature_2m_min,
            sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max
     &timezone=auto&forecast_days=7
 ```
 
-### Endpoint 3 : Qualité de l'air (2ᵉ API, non bloquante)
+### Endpoint 3 — Qualité de l'air
 
 ```
 GET https://air-quality-api.open-meteo.com/v1/air-quality
@@ -420,47 +490,21 @@ GET https://air-quality-api.open-meteo.com/v1/air-quality
     &current=us_aqi,pm2_5&timezone=auto
 ```
 
-→ US AQI (0-300+) coloré : vert ≤ 50, orange ≤ 100, rouge au-delà ;
-PM2.5 en µg/m³. Si l'appel échoue, le reste de l'app fonctionne
-normalement (`.catch()` silencieux).
-
-Réponse (extrait) :
-```json
-{
-  "current": {
-    "temperature_2m": 12.3,
-    "relative_humidity_2m": 65,
-    "weather_code": 61,
-    "wind_speed_10m": 14.2,
-    "time": "2026-12-03T14:00"
-  },
-  "hourly": {
-    "time": ["2026-12-03T14:00", "2026-12-03T15:00", "..."],
-    "temperature_2m": [12.3, 12.0, "..."],
-    "weather_code": [61, 61, "..."],
-    "precipitation_probability": [65, 72, "..."]
-  },
-  "daily": {
-    "time": ["2026-12-03", "2026-12-04", ...],
-    "weather_code": [61, 3, 0, ...],
-    "temperature_2m_max": [14.1, 11.2, 9.5, ...],
-    "temperature_2m_min": [8.4, 5.1, 3.2, ...]
-  }
-}
-```
+Réponse utilisée : `current.us_aqi` et `current.pm2_5`. L'appel est fait après
+la météo et les erreurs sont ignorées proprement.
 
 ### Paramètres utiles
 
 | Paramètre | Effet |
 |---|---|
-| `latitude`, `longitude` | Coordonnées GPS (obligatoires) |
+| `latitude`, `longitude` | Coordonnées GPS |
 | `current` | Variables météo actuelles |
-| `hourly` | Température, code météo et probabilité de pluie heure par heure |
-| `daily` | Variables prévisions journalières |
+| `hourly` | Variables horaires pour courbe et cartes |
+| `daily` | Variables journalières pour semaine/environnement |
 | `timezone=auto` | Fuseau horaire automatique |
-| `forecast_days=7` | Nombre de jours de prévision |
-| `temperature_unit=fahrenheit` | Alternative à la conversion JS |
-| `wind_speed_unit=mph` | Alternative pour le vent |
+| `forecast_days=7` | 7 jours de prévision |
+| `temperature_unit=fahrenheit` | Possible côté API, mais l'app convertit en JS |
+| `wind_speed_unit=mph` | Possible côté API, mais l'app convertit en JS |
 
 ---
 
@@ -468,188 +512,148 @@ Réponse (extrait) :
 
 ### Rôle
 
-Le manifeste est la **carte d'identité** de l'app. Sans lui, pas
-d'installation possible.
+Le manifeste décrit l'identité de l'app pour le navigateur : nom, icône,
+URL de démarrage et mode d'affichage. Sans lui, l'installation PWA n'est pas
+possible.
 
-### Champ par champ
+### Contenu actuel
 
 ```json
 {
-  "name": "AETHER",              // Nom complet (paramètres)
-  "short_name": "AETHER",        // Nom sous l'icône
-  "description": "...",             // Description
-  "start_url": "./index.html",      // Page au lancement
-  "display": "standalone",          // ← SANS barre d'adresse !
-  "background_color": "#87ceeb",    // Fond splash screen
-  "theme_color": "#0b3d91",         // Couleur barre titre
-  "icons": [{                        // Icônes de l'app
-    "src": "img/icon.svg",
-    "sizes": "any",
-    "type": "image/svg+xml",
-    "purpose": "any"
-  }]
+  "name": "AETHER — Weather Studio",
+  "short_name": "AETHER",
+  "description": "Educational PWA weather app: forecasts, air quality, charts and explained concepts",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0c15",
+  "theme_color": "#10121c",
+  "icons": [
+    {
+      "src": "img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
 ```
 
-### `"display": "standalone"` — LE point clé
+### `"display": "standalone"`
 
 | Valeur | Effet |
 |---|---|
-| `browser` | S'ouvre dans un onglet normal |
-| `standalone` | **Plein écran, sans UI navigateur** |
-| `fullscreen` | Comme standalone + pas de statut bar |
-| `minimal-ui` | UI minimale (back, refresh) |
+| `browser` | Onglet navigateur normal |
+| `standalone` | Plein écran, sans UI navigateur |
+| `fullscreen` | Comme standalone, plus restrictif |
+| `minimal-ui` | UI navigateur minimale |
 
 ---
 
 ## 11. Le Service Worker — sw.js
 
-### Qu'est-ce qu'un Service Worker ?
+### Rôle
 
-Script JS qui tourne **en arrière-plan**, indépendant de la page.
-Il peut intercepter **toutes les requêtes réseau** de l'app et
-répondre depuis le cache au lieu d'internet.
+Un Service Worker est un script JavaScript qui tourne en arrière-plan et peut
+intercepter les requêtes réseau de l'app. Ici il implémente une stratégie
+**cache-first**.
 
-### Cycle de vie complet
+### Cache actuel
+
+```js
+const CACHE_NAME = 'aether-v18';
+
+const ASSETS = [
+  './index.html',
+  './offline.html',
+  './css/style.css',
+  './js/icons.js',
+  './js/app.js',
+  './manifest.json',
+  './img/icon.svg',
+];
+```
+
+### Cycle de vie
 
 ```
 1ère visite :
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   install   │────►│  activate   │────►│   fetch     │
-│             │     │             │     │  (boucle)   │
-│ Ouvre cache │     │ Nettoie     │     │ Intercepte  │
-│ addAll()    │     │ anciens     │     │ chaque      │
-│ skipWaiting │     │ caches      │     │ requête     │
-└─────────────┘     └─────────────┘     └─────────────┘
-                                              │
-                                              ▼
-                                    ┌─────────────────┐
-                                    │ Cache d'abord : │
-                                    │ 1. caches.match │
-                                    │ 2. sinon fetch  │
-                                    │ 3. sinon offline│
-                                    └─────────────────┘
+install  → ouvre CACHE_NAME et addAll(ASSETS)
+activate → supprime les anciens caches, clients.claim()
+fetch    → pour chaque GET : cache → réseau → offline.html si navigation
 ```
 
-### Code commenté
+### Points techniques
 
-```js
-self.addEventListener('install', event => {
-  event.waitUntil(                      // attend la fin avant d'installer
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(ASSETS)              // télécharge les 6 fichiers
-    )
-  );
-  self.skipWaiting();                   // active immédiatement
-});
+- `event.waitUntil()` garantit que le cache est prêt avant la fin de l'étape
+- `self.skipWaiting()` active le SW sans attendre la fermeture des pages
+- `self.clients.claim()` prend le contrôle des pages déjà ouvertes
+- `response.clone()` permet de mettre une réponse en cache tout en la
+  renvoyant à la page
+- `event.request.mode === 'navigate'` détecte les navigations pour afficher
+  `offline.html`
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(                      // supprime anciens caches
-        keys.filter(k => k !== CACHE_NAME)
-            .map(k => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();                 // contrôle les pages ouvertes
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;        // 1. Cache hit → servir
-
-      return fetch(event.request).then(response => {
-        const clone = response.clone();  // 2. Internet → sauvegarder
-        caches.open(CACHE_NAME).then(cache =>
-          cache.put(event.request, clone)
-        );
-        return response;
-      }).catch(() => {
-        // 3. Pas d'internet → page offline
-        if (event.request.mode === 'navigate') {
-          return caches.match('./offline.html');
-        }
-      });
-    })
-  );
-});
-```
-
-### Points techniques importants
-
-- **`event.waitUntil()`** : empêche l'installation/activation tant que la
-  promesse n'est pas résolue → garantit que le cache est prêt
-- **`self.skipWaiting()`** : force l'activation immédiate sans attendre
-  la fermeture de toutes les pages
-- **`self.clients.claim()`** : prend le contrôle des pages déjà ouvertes
-- **`response.clone()`** : une réponse ne peut être lue qu'une fois →
-  on clone pour le cache, l'original continue vers la page
-- **`event.request.mode === 'navigate'`** : détecte si c'est une
-  navigation (changement de page) vs une ressource (image, CSS...)
-
-### ⚠️ Limites du Service Worker
+### Limites à connaître
 
 | Limite | Explication |
 |---|---|
-| HTTPS requis | Obligatoire en production (sauf localhost) |
+| HTTPS requis | Obligatoire en production, sauf `localhost` |
 | `file://` interdit | Il faut un serveur HTTP |
 | Première visite | Nécessite internet pour remplir le cache |
-| Données live | L'API nécessite internet même si l'UI est offline |
+| Données live | La météo nécessite internet même si l'UI est offline |
+| Cache-first global | Les réponses GET, y compris API, peuvent être mises en cache ; incrémenter `CACHE_NAME` lors des mises à jour |
 | Scope | Le SW contrôle uniquement son dossier et sous-dossiers |
 
 ---
 
 ## 12. La page hors-ligne — offline.html
 
-Page HTML simple affichée quand **aucune connexion internet** n'est
-disponible. Elle est mise en cache par le Service Worker, donc elle
-peut s'afficher même sans réseau.
+`offline.html` est une page légère enregistrée dans le cache par `sw.js`.
+Elle s'affiche quand une navigation échoue sans connexion.
 
-Elle contient :
-- Message "Pas de connexion"
-- Explication que l'interface fonctionne offline mais pas les données live
-- Bouton "Réessayer" (`location.reload()`)
-- Lien retour à l'accueil
+Contenu actuel :
+
+- Titre : `AETHER — Offline`
+- Message : `No connection`
+- Explication : l'interface peut fonctionner offline, mais les données météo
+  ont besoin d'internet
+- Bouton `Retry` (`location.reload()`)
+- Lien retour vers `index.html`
 
 ---
 
 ## 13. Installation de l'application
 
-### Sur ordinateur (Chrome / Edge)
+### Sur ordinateur — Chrome / Edge
 
 1. Lancer le serveur : `npx serve -l 3000 .`
 2. Ouvrir `http://localhost:3000`
 3. Cliquer sur l'icône d'installation dans la barre d'adresse
-   (ou menu ⋮ → "Installer AETHER")
-4. L'app s'ouvre **sans barre d'adresse** → mode `standalone`
+   ou utiliser le menu → `Installer AETHER`
+4. L'app s'ouvre en mode `standalone`, sans barre d'adresse
 
 ### Sur smartphone
 
 | Plateforme | Méthode |
 |---|---|
-| Android/Chrome | Menu ⋮ → "Ajouter à l'écran d'accueil" / "Installer" |
-| iOS/Safari | Partager → "Sur l'écran d'accueil" |
+| Android / Chrome | Menu ⋮ → `Add to Home screen` / `Install` |
+| iOS / Safari | Partager → `Add to Home Screen` |
 
-### Critères d'installabilité PWA
+### Critères d'installabilité
 
 | Critère | Statut |
 |---|---|
-| Manifest valide | ✅ `manifest.json` |
-| Service Worker avec `fetch` handler | ✅ `sw.js` |
-| HTTPS ou localhost | ✅ `localhost:3000` |
-| Icônes | ✅ `img/icon.svg` |
-| `start_url` + `display` | ✅ `./index.html`, `standalone` |
-| Pas de mixed content | ✅ tout en HTTPS |
+| Manifest valide | `manifest.json` |
+| Service Worker avec handler `fetch` | `sw.js` |
+| HTTPS ou localhost | `localhost:3000` en dev |
+| Icône | `img/icon.svg` |
+| `start_url` + `display` | `./index.html`, `standalone` |
+| Pas de mixed content | APIs et fonts en HTTPS |
 
 ---
 
 ## 14. Lancer le projet
 
-### Méthode 1 : npx serve (recommandée)
+### Méthode 1 — `npx serve` (recommandée)
 
 ```bash
 cd AETHER
@@ -657,13 +661,13 @@ npx serve -l 3000 .
 # → http://localhost:3000
 ```
 
-### Méthode 2 : Live Server (VS Code)
+### Méthode 2 — Live Server dans VS Code
 
-1. Ouvrir le dossier `AETHER` dans VS Code
-2. Clic droit sur `index.html` → "Open with Live Server"
-3. Auto-reload à chaque sauvegarde
+1. Ouvrir le dossier `AETHER`
+2. Clic droit sur `index.html` → `Open with Live Server`
+3. Rechargement automatique à chaque sauvegarde
 
-### Méthode 3 : Python
+### Méthode 3 — serveur HTTP simple
 
 ```bash
 cd AETHER
@@ -671,7 +675,7 @@ python -m http.server 8000
 # → http://localhost:8000
 ```
 
-### Méthode 4 : Node.js simple
+### Méthode 4 — Node.js simple
 
 ```bash
 cd AETHER
@@ -682,45 +686,45 @@ npx http-server -p 3000
 
 ## 15. Tests & vérifications
 
-### Checklist de test manuel
+### Checklist manuelle
 
-- [ ] Le tableau de bord s'affiche correctement sur un écran PC
-- [ ] La mise en page s'adapte aux vues tablette et mobile
-- [ ] Le champ de recherche accepte la saisie
+- [ ] Le dashboard s'affiche sur écran PC
+- [ ] La mise en page s'adapte tablette et mobile
+- [ ] La recherche accepte la saisie
 - [ ] Les suggestions apparaissent après 3 caractères
 - [ ] Cliquer sur une suggestion charge la météo
-- [ ] La température, icône, vent, humidité s'affichent
-- [ ] Les prévisions des six prochaines heures s'affichent
-- [ ] La courbe de température 24 h se dessine (canvas)
-- [ ] Les particules météo bougent (pluie/neige/étoiles selon la météo)
-- [ ] Le panneau "Pourquoi ce temps ?" affiche une explication
-- [ ] Lever/coucher du soleil, durée du jour et UV max s'affichent
-- [ ] La qualité de l'air (AQI) s'affiche en code couleur
+- [ ] Température, icône SVG, jour/nuit et ressenti s'affichent
+- [ ] Vent, humidité, UV, pression, précipitations et rafales s'affichent
+- [ ] Les 6 cartes horaires et la courbe 24 h s'affichent
+- [ ] Les particules météo correspondent à la condition
+- [ ] Le panneau pédagogique affiche une explication
+- [ ] Lever/coucher, durée du jour, UV max, vent max et pluie 7 j s'affichent
+- [ ] L'AQI et PM2.5 s'affichent quand l'API qualité de l'air répond
 - [ ] Le lexique météo s'ouvre au clic
-- [ ] Les prévisions 7 jours s'affichent
+- [ ] Les prévisions 7 jours affichent icônes, pluie et barres min/max
 - [ ] Le bouton °C/°F bascule l'unité
-- [ ] Le bouton Actualiser recharge la météo
-- [ ] La ville est mémorisée au rechargement
-- [ ] L'app s'installe (icône dans la barre d'adresse)
-- [ ] L'app installée s'ouvre en plein écran
-- [ ] Mode hors-ligne : F12 → Network → Offline → recharger → page s'affiche
+- [ ] Le bouton refresh recharge la météo
+- [ ] La dernière ville est restaurée au rechargement
+- [ ] La géolocalisation fonctionne ou affiche un message clair
+- [ ] L'app s'installe et s'ouvre en `standalone`
+- [ ] Mode offline : DevTools → Network → Offline → recharger → `offline.html`
 
-### Vérification dans DevTools
+### Vérification DevTools
 
 | Onglet | Quoi vérifier |
 |---|---|
-| **Console** | Pas d'erreurs JS (F12 → Console) |
-| **Network** | Requêtes vers `api.open-meteo.com` (status 200) |
-| **Application → Manifest** | Infos de l'app correctes |
-| **Application → Service Workers** | `sw.js` activé et running |
-| **Application → Cache Storage** | `aether-v8` avec les fichiers |
-| **Application → Local Storage** | `lastPlace`, `unit` sauvegardés |
+| Console | Pas d'erreurs JS |
+| Network | `geocoding-api.open-meteo.com`, `api.open-meteo.com`, `air-quality-api.open-meteo.com` en 200 |
+| Application → Manifest | Nom, icône, `standalone` corrects |
+| Application → Service Workers | `sw.js` activé |
+| Application → Cache Storage | `aether-v18` avec les assets |
+| Application → Local Storage | `lastPlace`, `unit` sauvegardés |
 
-### Tests automatisés possibles (non implémentés)
+### Tests automatisés possibles
 
-- Tests unitaires des fonctions `toTemp`, `fmtTemp`, `WMO`
-- Tests E2E avec Playwright/Cypress
-- Lighthouse pour les performances et PWA
+- Tests unitaires : `toTemp`, `fmtTemp`, `fmtSpeed`, `weatherGroup`, `wmoIcon`
+- Tests E2E : Playwright/Cypress pour recherche, rendu et offline
+- Lighthouse : PWA, accessibilité, performances
 
 ---
 
@@ -728,114 +732,113 @@ npx http-server -p 3000
 
 | Terme | Définition |
 |---|---|
-| **API** | Interface de programmation — permet à deux applications de communiquer |
-| **REST** | Style d'architecture API utilisant HTTP (GET, POST...) et JSON |
-| **JSON** | Format d'échange de données (texte structuré) |
-| **DOM** | Document Object Model — représentation de la page en objets JS |
-| **PWA** | Progressive Web App — site installable comme une app native |
-| **Service Worker** | Script background qui intercepte les requêtes réseau |
-| **Cache** | Stockage local temporaire pour accélérer/permettre offline |
-| **Manifest** | Fichier JSON décrivant l'app pour l'installation |
-| **CORS** | Cross-Origin Resource Sharing — sécurité des requêtes cross-domain |
-| **HTTPS** | HTTP sécurisé (chiffrement) — obligatoire pour les PWA en prod |
-| **Geocoding** | Conversion adresse/nom → coordonnées GPS |
-| **Debounce** | Technique pour limiter la fréquence d'exécution d'une fonction |
-| **localStorage** | Stockage clé-valeur persistant dans le navigateur |
-| **Glassmorphism** | Style UI : surfaces translucides avec flou d'arrière-plan |
-| **Flexbox** | Module CSS de mise en page en une dimension |
-| **Responsive** | S'adapte à toutes les tailles d'écran |
-| **WMO** | Organisation Météorologique Mondiale — standard des codes météo |
-| **Standalone** | Mode d'affichage PWA sans UI navigateur |
-| **SPA** | Single Page Application — pas de rechargement de page |
+| API | Interface de programmation permettant la communication entre applications |
+| REST | Style d'architecture API basé sur HTTP et JSON |
+| JSON | Format d'échange de données structuré |
+| DOM | Document Object Model — représentation de la page en objets JS |
+| PWA | Progressive Web App — site installable comme une app native |
+| Service Worker | Script background interceptant les requêtes réseau |
+| Cache-first | Stratégie servant d'abord le cache, puis le réseau |
+| Cache Storage | Stockage du navigateur utilisé par le Service Worker |
+| Manifest | Fichier JSON décrivant l'app pour l'installation |
+| CORS | Cross-Origin Resource Sharing — sécurité des requêtes cross-domain |
+| HTTPS | HTTP sécurisé, obligatoire pour les PWA en production |
+| Geocoding | Conversion nom/adresse → coordonnées GPS |
+| Debounce | Retard volontaire pour limiter la fréquence d'exécution |
+| localStorage | Stockage clé-valeur persistant côté navigateur |
+| Canvas 2D | API de dessin bitmap dans le navigateur |
+| SVG | Format vectoriel utilisé ici pour les icônes inline |
+| WMO | Organisation Météorologique Mondiale — standard des codes météo |
+| AQI | Air Quality Index — indice de qualité de l'air |
+| Standalone | Mode d'affichage PWA sans UI navigateur |
 
 ---
 
 ## 17. Questions du professeur
 
-### ❓ "C'est quoi une PWA ?"
+### "C'est quoi une PWA ?"
 
-Une **Progressive Web App** est un site web qui utilise des technologies
-modernes (Service Worker, Manifest) pour offrir une expérience
-identique à une application native : installable, plein écran,
-fonctionnant hors-ligne.
+Une Progressive Web App utilise des technologies web modernes — notamment
+Service Worker et Manifest — pour offrir une expérience proche d'une app
+native : installable, plein écran, partiellement fonctionnelle hors-ligne.
 
-### ❓ "Différence entre site web et PWA ?"
+### "Différence entre site web et PWA ?"
 
 | Critère | Site web | PWA |
 |---|---|---|
-| Accès | Onglet navigateur | Icône sur le bureau |
-| UI | Barre d'adresse, onglets | Plein écran (`standalone`) |
+| Accès | Onglet navigateur | Icône installée |
+| UI | Barre d'adresse/onglets | Mode `standalone` |
 | Internet | Requis | Interface dispo offline |
 | Installation | Non | Oui |
-| Technologie | HTML/CSS/JS | + Manifest + Service Worker |
+| Technologies | HTML/CSS/JS | + Manifest + Service Worker |
 
-### ❓ "Pourquoi pas de backend ?"
+### "Pourquoi pas de backend ?"
 
-L'API Open-Meteo est **publique, gratuite et CORS-enabled** → le
-navigateur peut l'appeler directement. Pas besoin de serveur
-intermédiaire. C'est un exemple parfait de **système distribué
-client-serveur** : le client (navigateur) communique directement avec
-le serveur (API Open-Meteo).
+Open-Meteo est une API publique, gratuite et CORS-enabled : le navigateur
+peut l'appeler directement. Il n'y a pas de serveur applicatif ni de base de
+données à maintenir. C'est un exemple de système distribué client-serveur.
 
-### ❓ "C'est quoi `async/await` ?"
+### "C'est quoi `async/await` ?"
 
-`async` = fonction qui peut contenir `await`. `await` = "suspend
-l'exécution jusqu'à ce que la promesse soit résolue". Sans `await`,
-le code continuerait avant d'avoir les données → race condition.
+`async` marque une fonction contenant des opérations asynchrones.
+`await` suspend l'exécution jusqu'à la résolution d'une promesse, évitant les
+race conditions sur les données API.
 
-### ❓ "C'est quoi le debounce ?"
+### "C'est quoi le debounce ?"
 
-Technique qui **retarde l'exécution** d'une fonction jusqu'à ce que
-l'utilisateur arrête de déclencher des événements. Ici : on attend
-300ms après la dernière frappe avant d'appeler l'API de géocodage.
+Le debounce retarde l'exécution d'une fonction jusqu'à ce que l'utilisateur
+s'arrête de déclencher l'événement. Ici, on attend 300 ms après la dernière
+frappe avant d'appeler le géocodage.
 
-### ❓ "Comment le Service Worker permet le offline ?"
+### "Comment le Service Worker permet le offline ?"
 
-Le SW intercepte chaque requête. Si la ressource est en cache → il la
-sert sans internet. Si non → il va sur internet et la sauvegarde pour
-la prochaine fois. Résultat : l'interface fonctionne même sans réseau.
+Le SW intercepte les requêtes. Si la ressource est en cache, il la sert sans
+internet ; sinon il va sur le réseau et peut sauvegarder la réponse. Pour les
+navigations sans connexion, il retourne `offline.html`.
 
-### ❓ "Pourquoi `event.preventDefault()` ?"
+### "Pourquoi `event.preventDefault()` ?"
 
-Sans ça, soumettre un formulaire HTML **recharge la page** par défaut.
-`preventDefault()` annule ce comportement pour permettre une SPA
-(Single Page Application) où tout est géré en JavaScript.
+Sans cela, soumettre un formulaire recharge la page. `preventDefault()`
+permet de gérer la recherche en JavaScript sans rechargement.
 
-### ❓ "C'est quoi `localStorage` vs `sessionStorage` ?"
+### "`localStorage` vs `sessionStorage` ?"
 
-- `localStorage` : persiste **entre les sessions** (jusqu'à suppression)
-- `sessionStorage` : effacé à la fermeture de l'onglet
+`localStorage` persiste entre les sessions ; `sessionStorage` est effacé à la
+fermeture de l'onglet. AETHER utilise `localStorage` pour `lastPlace` et
+`unit`.
 
-On utilise `localStorage` pour mémoriser la ville et l'unité.
+### "Comment déployer en production ?"
 
-### ❓ "Comment déployer en production ?"
+Sur un hébergeur statique avec HTTPS : GitHub Pages, Netlify, Vercel,
+Firebase Hosting. Il faut conserver `sw.js` à la racine et penser à
+incrémenter `CACHE_NAME` à chaque mise à jour.
 
-N'importe quel hébergeur statique avec **HTTPS** : GitHub Pages,
-Netlify, Vercel, Firebase Hosting. Glisser-déposer le dossier = déployé.
+### "Limites du projet ?"
 
-### ❓ "Limites du projet ?"
+- Les données météo live nécessitent internet
+- Icône SVG : certains vieux navigateurs préfèrent PNG
+- `localStorage` n'est pas chiffré
+- Tests manuels uniquement pour l'instant
+- Le cache-first peut conserver des réponses API ; une stratégie
+  network-first pour Open-Meteo serait une amélioration possible
+- Google Fonts dépend d'un CDN externe, avec fallback système
 
-- Les données météo live nécessitent internet (normal)
-- Icône SVG (certains vieux navigateurs préfèrent PNG)
-- Pas de tests unitaires automatisés
-- `localStorage` non chiffré (données non sensibles)
-- Pas de notifications push
+### "Évolutions possibles ?"
 
-### ❓ "Évolutions possibles ?"
-
-- Notifications météo (API Notifications)
-- Multi-villes favorites
-- Carte interactive (Leaflet.js)
-- Tests unitaires (Jest)
-- Backend pour cache serveur
+- Notifications météo
+- Graphiques plus riches
+- Plusieurs villes favorites
+- Carte interactive
+- Tests unitaires/E2E
+- Cache réseau plus fin pour les API live
 
 ---
 
-## 📝 Auteur
+## Auteur
 
-Projet réalisé dans le cadre du module **Web Technologies &
-Distributed Architectures** — HTML5, CSS3, JavaScript vanilla, PWA.
+Projet réalisé dans le cadre du module **Web Technologies & Distributed
+Architectures**.
 
-**Technologies utilisées :** HTML5 · CSS3 · JavaScript ES6+ ·
-Open-Meteo API · Service Worker · Web App Manifest · localStorage ·
-Google Fonts · Flexbox · Animations CSS · Glassmorphism
+**Technologies :** HTML5 · CSS3 · JavaScript ES6+ · Open-Meteo APIs ·
+Service Worker · Web App Manifest · localStorage · Canvas 2D · SVG ·
+Google Fonts · Flexbox · Grid · Animations CSS
