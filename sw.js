@@ -6,7 +6,7 @@
    ============================================================ */
 
 // Nom du cache : incrémenter la version à chaque mise à jour (v1 → v2)
-const CACHE_NAME = 'aether-v18';
+const CACHE_NAME = 'aether-v19';
 
 // Fichiers essentiels sauvegardés dès la 1re visite
 // ⚠️ sw.js DOIT rester à la racine : un Service Worker ne contrôle
